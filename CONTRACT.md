@@ -45,11 +45,11 @@ world.static                           // {cols, rows, streets:[{axis,idx,name,m
   c:  [[carId, fromNode, toNode, nextNode|-1, progress, speed, statusCode], ...],   // use carPositions() instead
   j:  [[nodeId, jam 1..5], ...],
   q:  { open, assigned },          // ticket queue
-  lb: [[callsign, score, fixes], ...] top 8,
+  lb: [[callsign, score, fixes, avatar], ...] top 8,
   on: players online (last 60s) }
 ```
 ### Events (pushed live; snapshot RPC also returns the last 20 as `events`)
-`{ id, at, kind, car, node, ticket, who /*callsign|null*/, data }`
+`{ id, at, kind, car, node, ticket, who /*callsign|null*/, av /*avatar 0..15|null*/, data }`
 
 | kind | data |
 |---|---|
@@ -63,12 +63,22 @@ world.static                           // {cols, rows, streets:[{axis,idx,name,m
 ## Player RPCs (`rpc()` from `src/lib/supabase.js`)
 Sign in anonymously first: `await supabase.auth.signInAnonymously()` (only if `supabase.auth.getSession()` has no session; the session persists in localStorage).
 
-- `join_shift({p_callsign})` → `{callsign, score, fixes, fails}`. 2-16 chars.
+- `join_shift()` → `{callsign, avatar, score, fixes, fails}`. **No typing:** a new player gets a generated pet name like `burning-taco` and an avatar 0..15; a returning player (same anonymous session) gets their existing identity back. Call it on every boot.
+- `reroll_identity()` → same shape, new random name + avatar, score kept.
+
+## Avatars: `src/lib/avatars.js`
+```js
+import { avatarSVG, AVATARS } from '../lib/avatars.js';
+avatarSVG(index, { size: 40, title: 'sleepy-armadillo' }) // -> SVGSVGElement (built with createElementNS; safe to append)
+AVATARS // [{ key: 'bat', name: 'Bat' }, ...] 16 entries, index = avatar number
+```
+Out-of-range/null index renders a neutral placeholder. Each avatar is a round badge (its own background hue) with a flat animal face, legible at 20px.
 - `claim_ticket()` → ticket or `null` (queue empty; retry every ~2s). Returns the same ticket while it is yours and unexpired.
   ```
   { id, car, car_id, node, where /*"Congress Ave & 6th St"*/, slug, title, problem,
     art: { props: [key], time: 'day'|'dusk'|'night' },
-    choices: [{label, ruled_out}], attempts, expires_at, assigned_at }
+    choices: [{label, ruled_out}], attempts, expires_at, assigned_at,
+    expires_in /* seconds left, server clock: use this for the countdown */ }
   ```
   `ruled_out` choices were already tried by someone else and failed; show them struck through and disabled. `attempts` > 0 means earlier helpers failed.
 - `answer_ticket({p_ticket, p_choice /*0..2*/})` → `{effect, label, outcome, points, score, title, car}`. Errors (Postgres message in `err.message`): not yours anymore / expired / invalid choice.
@@ -85,6 +95,7 @@ Sign in anonymously first: `await supabase.auth.signInAnonymously()` (only if `s
 | projector | `projector.html`, `src/projector/**` |
 | player | `index.html`, `src/player/**` except `camera.js` |
 | camera | `src/player/camera.js`, `src/player/camera.css`, `dev/camera.html` |
+| avatars | `src/lib/avatars.js`, `dev/avatars.html` |
 | shared (lead only) | `src/lib/**`, `src/styles/tokens.css`, `supabase/**`, `vite.config.js`, `package.json` |
 
 Check: `npx vite build` must pass. `npm run dev` serves `/` (player) and `/projector.html`.
