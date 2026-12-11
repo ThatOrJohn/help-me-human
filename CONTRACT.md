@@ -87,7 +87,7 @@ Out-of-range/null index renders a neutral placeholder. Each avatar is a round ba
 `god({p_key, p_action, p_arg})`, actions: `stuck` (arg car id or null = random), `cascade` (arg node id or null), `clear`, `pause` (toggle), `rate` (arg = stuck rate ×1000; default 6), `shift`.
 
 ## Camera view
-`src/player/camera.js` exports `renderCamera(container, ticket)` and owns the perception-feed art (see that lane's brief). The player screen just calls it.
+`src/player/camera.js` exports `renderCamera(container, ticket)` and owns the perception-feed art (see that lane's brief). The player screen just calls it. The feed shows the car's forward camera with its (wrong) classifier boxes, plus bystanders filming and laughing; the crowd grows with `ticket.attempts` (2 + 3 per failed attempt, max 14), seeded by `ticket.id` so a re-render looks the same.
 
 ## Files
 | lane | owns |
