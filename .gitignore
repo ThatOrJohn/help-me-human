@@ -6,3 +6,4 @@ supabase/.temp/
 .DS_Store
 .wrangler/
 !.env.production
+social-preview.jpg
