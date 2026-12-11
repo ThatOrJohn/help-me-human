@@ -2,6 +2,10 @@ import { connectWorld } from '../lib/world.js';
 import { rpc } from '../lib/supabase.js';
 import { createMap } from './map.js';
 import { avatarSVG } from '../lib/avatars.js';
+import { sfx } from '../lib/sfx.js';
+import { loadCity } from './city.js';
+import { makeLayout } from './layout.js';
+import { renderQR } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +29,28 @@ let lastTickAt = 0, pollingUntil = 0, subscribed = false;
 const events = [];       // newest first
 let tickerDirty = false, tickerLast = 0, newestId = 0;
 
-$('join-url').textContent = `${location.origin}/`;
+const joinUrl = new URL('/play', location.origin).href;
+$('join-url').textContent = joinUrl.replace(/^https?:\/\//, '');
+try { $('qr').replaceChildren(renderQR(joinUrl, `QR code to join: ${joinUrl}`)); } catch (e) { console.warn('QR failed', e); }
+const timeMode = ['day', 'dusk', 'night'].includes(new URLSearchParams(location.search).get('time')) ? new URLSearchParams(location.search).get('time') : null;
+
+// ---- sound ------------------------------------------------------------------
+let soundOn = false;
+try { soundOn = localStorage.getItem('hmh.sound') === 'on'; } catch { /* storage blocked */ }
+let unlocked = false;
+function renderSound() {
+  const b = $('sound'); b.setAttribute('aria-pressed', String(soundOn)); b.textContent = soundOn ? 'Sound on' : 'Sound off';
+  $('sound-hint').hidden = !(soundOn && !unlocked);
+}
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem('hmh.sound', on ? 'on' : 'off'); } catch { /* ignore */ }
+  if (on && !unlocked) { sfx.unlock(); unlocked = true; }
+  renderSound();
+}
+$('sound').addEventListener('click', (e) => { e.stopPropagation(); setSound(!soundOn); }, { signal });
+document.addEventListener('pointerdown', () => { if (soundOn && !unlocked) { sfx.unlock(); unlocked = true; renderSound(); } }, { signal });
+renderSound();
 
 // ---- sidebar ----------------------------------------------------------------
 const lbRows = new Map(); // callsign -> li
@@ -134,14 +159,16 @@ function onTick(snap) {
   map?.setJam(snap.j);
   const total = (world?.static.cols ?? 16) * (world?.static.rows ?? 11);
   const blocked = snap.j.filter(([, j]) => j >= 3).length;
-  healthPct = Math.round(((total - blocked) / total) * 100);
+  const cars = world ? world.carPositions(performance.now()) : [];
+  const moving = cars.length ? cars.filter((c) => c.status === 'driving' || c.status === 'recovering').length / cars.length : 1;
+  healthPct = Math.round((0.7 * moving + 0.3 * ((total - blocked) / total)) * 100);
   $('health-fill').style.transform = `scaleX(${healthPct / 100})`;
   $('health-pct').textContent = `${healthPct}%`;
   $('health-fill').parentElement.dataset.level = healthPct >= 80 ? 'ok' : healthPct >= 50 ? 'warn' : 'bad';
   $('gridlock').hidden = healthPct >= 50;
   if (performance.now() - lastLabel > 5000) {
     lastLabel = performance.now();
-    $('map').setAttribute('aria-label', `Map of downtown Austin. City health ${healthPct} percent. ${counts[1]} cars stuck, ${counts[2]} jammed, ${counts[0] + counts[3]} driving.`);
+    $('map').setAttribute('aria-label', `3D map of downtown Austin. City health ${healthPct} percent. ${counts[1]} cars stuck, ${counts[2]} jammed, ${counts[0] + counts[3]} driving.`);
   }
 }
 
@@ -154,9 +181,9 @@ function onEvent(ev) {
   if (ev.kind === 'outcome') {
     const text = d.effect === 'fix' ? `+${d.points} ${who}` : d.effect === 'worse' ? `${who}: WORSE` : 'CASCADE';
     if (ev.node != null) map.addEffect(d.effect, ev.node, { text });
-    if (d.effect === 'cascade') flashVignette();
+    if (d.effect === 'cascade') { flashVignette(); if (soundOn && unlocked) sfx.cascade(1); }
   } else if (ev.kind === 'stuck' && ev.node != null) map.addEffect('stuck', ev.node);
-  else if (ev.kind === 'god_cascade' && ev.node != null) { map.addEffect('cascade', ev.node); flashVignette(); }
+  else if (ev.kind === 'god_cascade' && ev.node != null) { map.addEffect('cascade', ev.node); flashVignette(); if (soundOn && unlocked) sfx.cascade(1.6); }
   else if (ev.kind === 'shift_change') {
     const b = $('banner'); b.textContent = 'SHIFT CHANGE — city reset'; b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
@@ -179,15 +206,14 @@ world = await connectWorld({
 });
 ready = true;
 const canvas = $('map');
-map = createMap(canvas, { cols: world.static.cols, rows: world.static.rows, streets: world.static.streets, reduced });
-map.setJam(world.snapshot.j);
-// jump heat to the current state instead of fading in from zero
+const city = await loadCity();
+const layout = makeLayout(city);
+map = createMap(canvas, { city, layout, labelsEl: $('labels'), streets: world.static.streets, reduced, timeMode });
+map.setJam(world.snapshot.j, true);
 renderTicker();
 
 const ro = new ResizeObserver(() => map.resize());
 ro.observe(canvas);
-map.resize();
-document.fonts?.ready.then(() => map.refreshStatic());
 
 let raf = 0;
 function loop(now) {
@@ -199,7 +225,7 @@ function loop(now) {
 const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else start(); }, { signal });
 start();
-addEventListener('pagehide', () => { ac.abort(); cancelAnimationFrame(raf); ro.disconnect(); world.stop(); }, { once: true });
+addEventListener('pagehide', () => { ac.abort(); cancelAnimationFrame(raf); ro.disconnect(); world.stop(); map.dispose(); }, { once: true });
 
 // ---- god mode -----------------------------------------------------------------
 if (godKey) {

@@ -5,8 +5,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        player: resolve(import.meta.dirname, 'index.html'),
-        projector: resolve(import.meta.dirname, 'projector.html'),
+        projector: resolve(import.meta.dirname, 'index.html'),
+        player: resolve(import.meta.dirname, 'play.html'),
         ops: resolve(import.meta.dirname, 'ops.html'),
       },
     },

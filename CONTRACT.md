@@ -123,12 +123,12 @@ Grid-to-world: interpolate linearly between `cols`/`rows` for fractional car pos
 ## Files
 | lane | owns |
 |---|---|
-| projector | `projector.html`, `src/projector/**` |
-| player | `index.html`, `src/player/**` except `camera.js` |
+| projector | `index.html`, `src/projector/**` |
+| player | `play.html`, `src/player/**` except `camera.js` |
 | camera | `src/player/camera.js`, `src/player/camera.css`, `dev/camera.html` |
 | avatars | `src/lib/avatars.js`, `dev/avatars.html` |
 | city data | `scripts/fetch-downtown.mjs`, `src/data/downtown.json` |
 | ops | `ops.html`, `src/ops/**` |
 | shared (lead only) | `src/lib/**`, `src/styles/tokens.css`, `supabase/**`, `vite.config.js`, `package.json` |
 
-Check: `npx vite build` must pass. `npm run dev` serves `/` (player) and `/projector.html`.
+Check: `npx vite build` must pass. `npm run dev` serves `/` (projector), `/play.html` (player) and `/ops.html`. Deployed paths: `/`, `/play`, `/ops`.

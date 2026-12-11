@@ -1,22 +1,92 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0F14" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Robotaxis are stuck all over downtown Austin. They need a human." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0F14'/%3E%3Crect x='7' y='12' width='18' height='9' rx='4.5' fill='%23FBBF24'/%3E%3Ccircle cx='16' cy='7' r='2.5' fill='%23FBBF24'/%3E%3C/svg%3E" />
-  <title>Help Me Human</title>
-  <link rel="stylesheet" href="/src/player/player.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="description" content="Help Me Human projector: live map of robotaxis stuck in downtown Austin, scores and events.">
+  <title>Help Me Human — Projector</title>
+  <link rel="stylesheet" href="./src/projector/projector.css">
 </head>
 <body>
-  <main id="app"></main>
-  <div id="announce" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/src/player/main.js"></script>
+  <div class="shell">
+    <main class="stage" aria-label="City map">
+      <h1 class="visually-hidden">Help Me Human city map</h1>
+      <canvas id="map" role="img" aria-label="3D map of downtown Austin. Loading city health."></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <section class="health" aria-label="City health">
+        <h2 class="health-label mono">CITY HEALTH</h2>
+        <div class="health-track" data-level="ok">
+          <div class="health-fill" id="health-fill"></div>
+        </div>
+        <output class="health-pct mono" id="health-pct">--%</output>
+        <strong class="gridlock mono" id="gridlock" hidden>GRIDLOCK</strong>
+      </section>
+      <div class="overlay paused" id="paused" hidden><span>SIM PAUSED</span></div>
+      <div class="banner mono" id="banner" role="status" hidden></div>
+
+      <button class="god-toggle mono" id="god-toggle" type="button" popovertarget="god" hidden>GOD</button>
+      <section class="god" id="god" popover="manual" aria-label="God controls">
+        <h2 class="mono">GOD CONTROLS</h2>
+        <div class="god-grid">
+          <button type="button" data-god="stuck">Spawn stuck</button>
+          <button type="button" data-god="cascade">Cascade</button>
+          <button type="button" data-god="clear">Clear city</button>
+          <button type="button" data-god="pause" id="god-pause">Pause</button>
+          <button type="button" data-god="shift">Shift change</button>
+        </div>
+        <form class="god-rate" id="god-rate">
+          <label for="rate">Stuck rate (&times;1000)</label>
+          <input id="rate" class="mono" type="number" inputmode="decimal" min="0" step="0.5" value="6">
+          <button type="submit">Set</button>
+        </form>
+        <p class="god-hint">Click an intersection: cascade. Click a car: stuck.</p>
+      </section>
+      <p class="toast mono" id="toast" role="status" hidden></p>
+    </main>
+
+    <aside class="side" aria-label="Fleet status">
+      <header class="brand">
+        <h2 class="title">HELP ME HUMAN</h2>
+        <p class="subtitle">Downtown Austin robotaxi assist</p>
+        <p class="conn mono">
+          <span class="dot" id="dot" data-state="wait"></span>
+          <span id="conn-text">CONNECTING</span>
+          <span class="shift">SHIFT <b id="shift">--</b></span>
+        </p>
+        <button class="sound mono" id="sound" type="button" aria-pressed="false">Sound off</button>
+        <p class="sound-hint mono" id="sound-hint" hidden>Click anywhere to enable sound</p>
+      </header>
+
+      <section class="numbers" aria-label="Fleet numbers">
+        <h3 class="visually-hidden">Fleet numbers</h3>
+        <dl class="stat s-stuck"><dt>STUCK</dt><dd class="mono" id="n-stuck">0</dd></dl>
+        <dl class="stat s-jammed"><dt>JAMMED</dt><dd class="mono" id="n-jammed">0</dd></dl>
+        <dl class="stat s-driving"><dt>DRIVING</dt><dd class="mono" id="n-driving">0</dd></dl>
+        <dl class="stat sm"><dt>TICKETS OPEN</dt><dd class="mono" id="n-open">0</dd></dl>
+        <dl class="stat sm"><dt>ASSIGNED</dt><dd class="mono" id="n-assigned">0</dd></dl>
+        <dl class="stat sm"><dt>PLAYERS ONLINE</dt><dd class="mono" id="n-online">0</dd></dl>
+      </section>
+
+      <section class="board" aria-labelledby="lb-h">
+        <h3 id="lb-h">LEADERBOARD</h3>
+        <ol class="lb" id="lb"></ol>
+      </section>
+
+      <section class="feed" aria-labelledby="tk-h">
+        <h3 id="tk-h">EVENTS</h3>
+        <ol class="ticker mono" id="ticker" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+
+      <footer class="join">
+        <p>Join on your phone:</p>
+        <div class="qr" id="qr"></div>
+        <p class="join-url mono" id="join-url"></p>
+        <nav class="join-links" aria-label="Other pages"><a href="/play" class="mono">Play</a><a href="/ops" class="mono">Ops</a></nav>
+      </footer>
+    </aside>
+  </div>
+  <div class="vignette" id="vignette" aria-hidden="true"></div>
+  <script type="module" src="./src/projector/main.js"></script>
 </body>
 </html>

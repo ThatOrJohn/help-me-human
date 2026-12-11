@@ -1,17 +1,30 @@
-// Grid -> screen mapping. Single place to change when the map becomes lat/lon based.
-// Grid coords: x = col (west->east), y = row (south->north, row 0 = Cesar Chavez).
-export const CAP_Z = 1.5;   // cells of room above the top row for Capitol grounds + labels
-export const LAKE_Z = 1.25; // cells of room below row 0 for Lady Bird Lake
+// THE single grid -> world mapping. Grid coords: x = col, y = row (fractional ok, row 0 = Cesar Chavez).
+// World coords: meters, x = east along the grid, y = north along the grid (see CONTRACT "City data").
+// Three.js scene coords are (x, height, -y), see toScene().
 
-export function makeLayout(W, H, cols, rows) {
-  const s = Math.min(Math.max(Math.min(W / 1440, H / 810), 0.55), 1.6);
-  const padL = 130 * s, padR = 36 * s, padT = 64 * s, padB = 8 * s;
-  const cell = Math.min((W - padL - padR) / (cols - 1), (H - padT - padB) / (rows - 1 + CAP_Z + LAKE_Z));
-  const gridW = (cols - 1) * cell;
-  const x0 = padL + (W - padL - padR - gridW) / 2;
-  const totalH = (rows - 1 + CAP_Z + LAKE_Z) * cell;
-  const yTop = padT + (H - padT - padB - totalH) / 2 + CAP_Z * cell; // screen y of the northernmost row
-  // fractional grid coords -> CSS pixels
-  const project = (gx, gy) => ({ x: x0 + gx * cell, y: yTop + (rows - 1 - gy) * cell });
-  return { W, H, s, cell, x0, yTop, project, cols, rows };
+function lerpAxis(arr, g) {
+  const n = arr.length - 1;
+  if (g <= 0) return arr[0] + g * (arr[1] - arr[0]);
+  if (g >= n) return arr[n] + (g - n) * (arr[n] - arr[n - 1]);
+  const i = Math.floor(g);
+  return arr[i] + (arr[i + 1] - arr[i]) * (g - i);
 }
+
+export function makeLayout(city) {
+  const { cols, rows } = city;
+  const COLS = cols.length, ROWS = rows.length;
+  const gridToWorld = (gx, gy) => ({ x: lerpAxis(cols, gx), y: lerpAxis(rows, gy) });
+  const nodeToWorld = (id) => gridToWorld(id % COLS, Math.floor(id / COLS));
+  const nearestNode = (x, y) => {
+    let best = 0, bd = Infinity;
+    for (let id = 0; id < COLS * ROWS; id++) {
+      const p = nodeToWorld(id), d = Math.hypot(p.x - x, p.y - y);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return { id: best, dist: bd };
+  };
+  return { cols, rows, COLS, ROWS, gridToWorld, nodeToWorld, nearestNode };
+}
+
+/** world meters (x east, y north) + height -> [x, h, z] for Three.js */
+export const toScene = (x, y, h = 0) => [x, h, -y];
