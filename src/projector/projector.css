@@ -107,7 +107,8 @@ h3 { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); font-weigh
 .ticker .who { color: var(--text); font-weight: 700; }
 
 .join { border-block-start: 1px solid var(--line); padding-block-start: 0.8rem; }
-.join p:first-child { font-size: 0.85rem; color: var(--muted); }
+.join-title { margin: 0; font-size: clamp(1rem, 6cqi, 1.5rem); font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.join-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .join { display: grid; justify-items: center; gap: 0.35rem; text-align: center; }
 .qr { inline-size: 180px; aspect-ratio: 1; border-radius: 8px; overflow: clip; background: #fff; }
 .qr svg { display: block; inline-size: 100%; block-size: 100%; }

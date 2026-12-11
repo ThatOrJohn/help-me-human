@@ -17,13 +17,13 @@ The old `/projector` link redirects to `/`. With `npm run dev`, use `/play.html`
 The city is simulated inside Postgres. The browser pages only draw it and send player decisions.
 
 - **Postgres as the game server.** `sim.tick()` is a PL/pgSQL function. Each second it moves 30 cars along real street routes, rolls for incidents, opens tickets, and grows, spreads and decays jams at every intersection. A tick takes about 10–20 ms.
-- **pg_cron.** It runs the tick every second (`'1 seconds'`), changes the shift and resets the city daily at 4 am Central, and trims its own run log. When nobody is online, nobody helps, so gridlock spreads on its own.
+- **pg_cron.** It runs the tick every second (`'1 seconds'`), changes the shift and resets the city daily at 4 am Central, and trims its own run log. Incidents are capped at 6 stuck cars plus 4 per player online, so a small group can keep up. With nobody online, the city runs in attract mode: extra stuck cars recover on their own, so visitors always find a living city.
 - **Realtime Broadcast from the database.** Every tick calls `realtime.send()` to push a compact snapshot (car positions, jams, queue, leaderboard) on the public `world` topic. An `AFTER INSERT` trigger on `events` broadcasts every incident and outcome as it happens. The tick only broadcasts while someone is watching, and clients fall back to polling if broadcasts stall.
 - **Anonymous sign-ins.** Players never type anything or create an account. `signInAnonymously()` gives each device a real auth user, and `join_shift()` hands out a generated identity like `funky-moonpie` with one of 16 avatars. Reroll keeps your score.
 - **RPCs (Postgres functions via the Data API) as the only way in.** RLS is enabled on every table and clients have no table grants at all. They call functions instead: `claim_ticket`, `answer_ticket`, `join_shift`, `reroll_identity`, `world_snapshot`, `ops_stats`, `ops_flow`. Each one checks `auth.uid()` where it matters.
 - **A work queue in SQL.** `claim_ticket()` takes the oldest open ticket with `FOR UPDATE SKIP LOCKED`. Each ticket goes to one player at a time, with a 25 s deadline before it goes back on the queue. Players who already failed a ticket get it last.
 - **Postgres statistics for ops.** The ops dashboard reads `pg_stat_statements`, `pg_stat_user_tables`, `pg_stat_database`, `pg_stat_wal`, `pg_stat_activity`, `cron.job_run_details` and `realtime.messages` through a read-only function, then computes rates in the browser.
-- **Live tuning.** Simulation knobs (incident rate, jam growth, spread, decay, U-turn patience) are columns on the `world` row, so you can change them with one `UPDATE` and no deploy.
+- **Live tuning.** Simulation knobs (incident rate, jam growth, spread, decay, U-turn patience, the stuck-car cap) are columns on the `world` row, so you can change them with one `UPDATE` and no deploy.
 - **Supabase CLI migrations.** The schema, seed data, cron jobs and functions are all in `supabase/migrations/` and applied with `supabase db push --remote`.
 
 ## Run it
