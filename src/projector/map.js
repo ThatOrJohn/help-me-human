@@ -62,6 +62,7 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
   // ---- static city ----
   const tex = makeFacadeTextures(renderer); disposables.push(tex.map, tex.emissiveMap);
   const bMat = track(new THREE.MeshLambertMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true }));
+  const searchlights = [];
   const hq = city.synthetic ? null : findHQ(city);
   const bGeo = track(buildBuildings(city, hq ? hq.i : -1));
   const buildings = new THREE.Mesh(bGeo, bMat); buildings.castShadow = buildings.receiveShadow = true; scene.add(buildings);
@@ -74,6 +75,13 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
     const beacon = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 60, 10, 1, true),
       new THREE.MeshBasicMaterial({ color: hqColor, transparent: true, opacity: 0.45, depthWrite: false }));
     beacon.position.set(hq.center[0], hq.h + 30, -hq.center[1]); scene.add(beacon);
+    // two searchlights sweeping the sky from the HQ roof at night
+    for (let k = 0; k < 2; k++) {
+      const g = new THREE.ConeGeometry(38, 700, 24, 1, true); g.translate(0, -350, 0); g.rotateX(Math.PI);
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      m.position.set(hq.center[0], hq.h, -hq.center[1]); m.renderOrder = 3; scene.add(m);
+      searchlights.push({ m, phase: k * Math.PI });
+    }
   }
 
   const groundMat = track(new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(0.085, 0.1, 0.125) }));
@@ -89,6 +97,16 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
 
   // bridge rails
   const railMat = track(new THREE.MeshLambertMaterial({ color: 0x6a7686 }));
+
+  // Congress Avenue bridge bats: a stream rises off the bridge at dusk and night and drifts east
+  const BATS = 260;
+  const batTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(32, 12); g.quadraticCurveTo(20, 0, 2, 6); g.quadraticCurveTo(10, 12, 8, 20); g.quadraticCurveTo(20, 14, 32, 24);
+    g.quadraticCurveTo(44, 14, 56, 20); g.quadraticCurveTo(54, 12, 62, 6); g.quadraticCurveTo(44, 0, 32, 12); g.fill(); return new THREE.CanvasTexture(c); })();
+  const batGeo = new THREE.BufferGeometry(); batGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(BATS * 3), 3));
+  const batMat = new THREE.PointsMaterial({ map: batTex, size: 60, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, alphaTest: 0.2, color: 0x1a1230 });
+  const bats = new THREE.Points(batGeo, batMat); bats.frustumCulled = false; bats.renderOrder = 4; scene.add(bats);
+  const batSeed = Array.from({ length: BATS }, (_, i) => [Math.random(), (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0.6 + Math.random() * 0.8]);
   const bl = roads.bridge.north - roads.bridge.south;
   for (const s of [-1, 1]) {
     const rail = new THREE.Mesh(track(new THREE.BoxGeometry(1.4, 2.4, bl)), railMat);
@@ -171,7 +189,7 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
     sun.shadow.camera.updateProjectionMatrix();
     sun.castShadow = sunK > 0.1;
     moon.intensity = 0.1 + 0.4 * night;
-    bMat.emissiveIntensity = night * 1.25;
+    bMat.emissiveIntensity = night * 0.8;
     if (capitol) capitol.stone.emissiveIntensity = night * 0.3;
     groundMat.color.setRGB(...mix3([0.08, 0.095, 0.12], [0.2, 0.22, 0.25], lum));
     glowMat.opacity = night * 0.42; lampMat.opacity = night * 0.9;
@@ -307,6 +325,31 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
     if (now - skyAt > 5000) applySky();
     const night = sky.night, lampsOn = night > 0.12;
+
+    // bats: visible from dusk on; dark silhouettes against a dusk sky, pale against night
+    const batK = reduced ? 0 : clamp(Math.max(sky.warm, night) * 1.4, 0, 1);
+    batMat.opacity = batK * 0.95; bats.visible = batK > 0.02;
+    if (bats.visible) {
+      batMat.color.setRGB(0.78, 0.74, 1);
+      const a = batGeo.attributes.position.array, bx = roads.bridge.x, bz = -(roads.bridge.south + (roads.bridge.north - roads.bridge.south) / 2);
+      for (let i = 0; i < BATS; i++) {
+        const [ph, ox, oz, sp] = batSeed[i];
+        const t = (now / 1000 * 0.045 * sp + ph) % 1;               // 0 = leaving the bridge, 1 = gone east
+        const flap = Math.sin(now / 90 + i) * 2;
+        a[i * 3] = bx + t * 700 + ox * (20 + t * 120) + Math.sin(t * 9 + i) * 25;
+        a[i * 3 + 1] = 10 + t * 320 + flap + oz * 18 * t;
+        a[i * 3 + 2] = bz + oz * (14 + t * 120) - t * 140;
+      }
+      batGeo.attributes.position.needsUpdate = true;
+    }
+
+    // HQ searchlights at night
+    for (const l of searchlights) {
+      l.m.material.opacity = reduced ? night * 0.05 : night * 0.09;
+      l.m.visible = night > 0.15;
+      const ang = now / 2600 + l.phase;
+      l.m.rotation.set(Math.cos(ang) * 0.42, 0, Math.sin(ang) * 0.42);
+    }
 
     // camera (slow drift, shake)
     const az = reduced ? 0 : Math.sin(now / 41000) * 2.5 * D2R;

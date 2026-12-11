@@ -15,7 +15,7 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
 #map { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
 .labels { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
 .labels > * { position: absolute; inset: 0 auto auto 0; will-change: transform; white-space: nowrap; }
-.tag { font-size: 0.7rem; letter-spacing: 0.12em; color: color-mix(in oklch, var(--text) 60%, transparent); text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); }
+.tag { font-size: 0.8rem; letter-spacing: 0.1em; color: color-mix(in oklch, var(--text) 85%, transparent); text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg); }
 .stuck-tag { font-size: 0.8rem; font-weight: 700; color: var(--stuck); padding: 0.1rem 0.4rem; background: color-mix(in oklch, var(--bg) 75%, transparent); border: 1px solid var(--stuck); border-radius: 6px; letter-spacing: 0.04em; }
 .fxlabel { font-size: 1.5rem; font-weight: 700; text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg), 0 2px 0 var(--bg); }
 
@@ -131,3 +131,11 @@ h3 { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); font-weigh
 }
 
 .hq-tag { color: var(--bg); background: var(--driving); border-color: var(--driving); font-weight: 800; font-size: 14px; padding: 3px 8px; letter-spacing: .04em; }
+
+/* cascade headline banner over the map */
+.gridlock { position: absolute; inset-inline: 0; inset-block-start: 14%; display: grid; justify-items: center; gap: 4px; pointer-events: none; z-index: 6; }
+.gridlock b { font: 900 clamp(2.2rem, 6vw, 5rem)/1 var(--font); letter-spacing: -0.02em; color: #fff; background: var(--jammed); padding: 0.1em 0.35em; border-radius: 6px; box-shadow: 0 0 40px color-mix(in oklch, var(--jammed) 60%, transparent); transform: skewX(-6deg); }
+.gridlock span { font: 700 clamp(0.9rem, 1.6vw, 1.3rem)/1.2 var(--mono); color: #fff; background: color-mix(in oklch, var(--bg) 75%, transparent); padding: 4px 10px; border-radius: 4px; }
+.gridlock.go { animation: banner-in 3.2s cubic-bezier(.2,.9,.2,1) forwards; }
+@keyframes banner-in { 0% { opacity: 0; transform: scale(1.6); } 8% { opacity: 1; transform: scale(1); } 12% { transform: scale(1.04); } 16%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-20px); } }
+@media (prefers-reduced-motion: reduce) { .gridlock.go { animation: banner-fade 3.2s linear forwards; } @keyframes banner-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }

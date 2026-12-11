@@ -55,7 +55,7 @@ export function makeFacadeTextures(renderer) {
     const x = cx * cell + 6, y = cy * cell + 8, w = 20, h = 16;
     bg.fillStyle = r() < 0.5 ? '#3b4b63' : '#2d3b52'; bg.fillRect(x, y, w, h);
     bg.fillStyle = 'rgba(255,255,255,0.18)'; bg.fillRect(x, y, w, 4);
-    if (r() < 0.38) { eg.fillStyle = lit[Math.floor(r() * lit.length)]; eg.fillRect(x, y, w, h); }
+    if (r() < 0.2) { eg.fillStyle = lit[Math.floor(r() * lit.length)]; eg.fillRect(x, y, w, h); }
   }
   const tex = (cv) => {
     const t = new THREE.CanvasTexture(cv);

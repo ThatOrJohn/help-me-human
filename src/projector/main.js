@@ -181,15 +181,25 @@ function onEvent(ev) {
   if (ev.kind === 'outcome') {
     const text = d.effect === 'fix' ? `+${d.points} ${who}` : d.effect === 'worse' ? `${who}: WORSE` : 'CASCADE';
     if (ev.node != null) map.addEffect(d.effect, ev.node, { text });
-    if (d.effect === 'cascade') { flashVignette(); if (soundOn && unlocked) sfx.cascade(1); }
+    if (d.effect === 'cascade') { flashVignette(); cascadeBanner(d.where, ev.who); if (soundOn && unlocked) sfx.cascade(1); }
   } else if (ev.kind === 'stuck' && ev.node != null) map.addEffect('stuck', ev.node);
-  else if (ev.kind === 'god_cascade' && ev.node != null) { map.addEffect('cascade', ev.node); flashVignette(); if (soundOn && unlocked) sfx.cascade(1.6); }
+  else if (ev.kind === 'god_cascade' && ev.node != null) { map.addEffect('cascade', ev.node); flashVignette(); cascadeBanner(ev.data?.where, null); if (soundOn && unlocked) sfx.cascade(1.6); }
   else if (ev.kind === 'shift_change') {
     const b = $('banner'); b.textContent = 'SHIFT CHANGE — city reset'; b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
     clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.hidden = true; }, 4000);
   }
 }
+function cascadeBanner(where, who) {
+  const stage = $('map').parentElement;
+  stage.querySelector('.gridlock')?.remove();
+  const b = document.createElement('div'); b.className = 'gridlock go'; b.setAttribute('aria-hidden', 'true');
+  const t = document.createElement('b'); t.textContent = 'GRIDLOCK';
+  const s = document.createElement('span'); s.textContent = [where, who ? `thanks, ${who}` : null].filter(Boolean).join(' · ');
+  b.append(t, s); stage.append(b);
+  setTimeout(() => b.remove(), 3400);
+}
+
 function flashVignette() {
   if (reduced) return;
   const v = $('vignette'); v.classList.remove('go'); void v.offsetWidth; v.classList.add('go');
