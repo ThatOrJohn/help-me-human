@@ -328,7 +328,7 @@ function showOutcome(r) {
   const pts = Number(r.points) || 0;
   const sign = pts < 0 ? '−' : '+';
   const ptsEl = h('div', { class: 'o-pts mono', text: `${sign}0` });
-  announceEl.textContent = `${STAMP[effect]}. ${r.outcome ?? ''} ${sign}${Math.abs(pts)} points. Score ${r.score}.`;
+  announceEl.textContent = `${STAMP[effect]}. ${r.outcome ?? ''}${r.correct ? ` Right call: ${r.correct.label}.` : ''} ${sign}${Math.abs(pts)} points. Score ${r.score}.`;
   buzz(effect === 'cascade' ? [200, 80, 200] : effect === 'fix' ? [30] : [60]);
   if (effect === 'cascade') sfx.cascade(1);
 
@@ -336,6 +336,10 @@ function showOutcome(r) {
     h('div', { class: 'fx', 'aria-hidden': 'true' }),
     h('div', { class: 'stamp', text: STAMP[effect] }),
     h('div', { class: 'o-text', text: r.outcome ?? '' }),
+    ...(r.correct ? [h('div', { class: 'o-correct' },
+      h('span', { class: 'o-correct-k', text: 'Right call' }),
+      h('strong', { text: r.correct.label ?? '' }),
+      h('span', { text: r.correct.outcome ?? '' }))] : []),
     ptsEl,
     h('div', { class: 'o-score', text: `score ${r.score}` }),
     h('div', { class: 'o-hint', text: 'tap to continue' }),
@@ -348,7 +352,7 @@ function showOutcome(r) {
       if (k < 1) requestAnimationFrame(count);
     };
     requestAnimationFrame(count);
-    const timeout = setTimeout(leave, 3500);
+    const timeout = setTimeout(leave, r.correct ? 7000 : 3500);
     signal.addEventListener('abort', () => clearTimeout(timeout));
     el.addEventListener('click', leave, { signal });
     el.tabIndex = 0;
