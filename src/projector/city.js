@@ -113,10 +113,25 @@ export function extrudeMerged(items, seed = 1) {
 
 const bbox = (ring) => ring.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
 
-export function buildBuildings(city) {
+// HQ: 800 Brazos St = the largest footprint fronting Brazos (col 9) between 8th (row 7) and 9th (row 8).
+export function findHQ(city) {
+  const bx = city.cols[9], y0 = city.rows[7], y1 = city.rows[8];
+  let best = null;
+  city.buildings.forEach((b, i) => {
+    const ring = cleanRing(b); if (ring.length < 3) return;
+    const bb = bbox(ring), cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
+    if (cy < y0 + 8 || cy > y1 - 8 || Math.abs(cx - bx) > 55) return;
+    const area = Math.abs(ringArea(ring));
+    if (!best || area > best.area) best = { i, ring, h: Math.max(b[0], 12), area, center: [cx, cy] };
+  });
+  return best;
+}
+
+export function buildBuildings(city, skip = -1) {
   const r = rng(3), items = [];
   const cap = city.capitol && city.capitol.length > 2 ? bbox(city.capitol) : null;
-  for (const b of city.buildings) {
+  for (const [bi, b] of city.buildings.entries()) {
+    if (bi === skip) continue;
     const ring = cleanRing(b); if (ring.length < 3) continue;
     if (cap) { const bb = bbox(ring), cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2; if (cx > cap[0] && cx < cap[2] && cy > cap[1] && cy < cap[3]) continue; }
     const h = b[0] > 1 ? b[0] : 6 + r() * 6, k = 0.62 + r() * 0.3;

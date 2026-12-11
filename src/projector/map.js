@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { toScene } from './layout.js';
 import { skyState } from './sky.js';
-import { makeFacadeTextures, buildBuildings, buildCapitol, buildRoads, buildLake, glowTexture } from './city.js';
+import { makeFacadeTextures, buildBuildings, buildCapitol, buildRoads, buildLake, glowTexture, findHQ, extrudeMerged } from './city.js';
 
 const D2R = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -62,8 +62,19 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
   // ---- static city ----
   const tex = makeFacadeTextures(renderer); disposables.push(tex.map, tex.emissiveMap);
   const bMat = track(new THREE.MeshLambertMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true }));
-  const bGeo = track(buildBuildings(city));
+  const hq = city.synthetic ? null : findHQ(city);
+  const bGeo = track(buildBuildings(city, hq ? hq.i : -1));
   const buildings = new THREE.Mesh(bGeo, bMat); buildings.castShadow = buildings.receiveShadow = true; scene.add(buildings);
+  // Help Me Human HQ, 800 Brazos St: its own glowing tower + a roof beacon
+  if (hq) {
+    const hqColor = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--driving').trim() || '#38BDF8');
+    const hqMat = new THREE.MeshLambertMaterial({ color: hqColor, emissive: hqColor, emissiveIntensity: 0.55 });
+    const hqMesh = new THREE.Mesh(track(extrudeMerged([{ ring: hq.ring, h: hq.h, tint: [1, 1, 1] }], 9)), hqMat);
+    hqMesh.castShadow = hqMesh.receiveShadow = true; scene.add(hqMesh);
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 60, 10, 1, true),
+      new THREE.MeshBasicMaterial({ color: hqColor, transparent: true, opacity: 0.45, depthWrite: false }));
+    beacon.position.set(hq.center[0], hq.h + 30, -hq.center[1]); scene.add(beacon);
+  }
 
   const groundMat = track(new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(0.085, 0.1, 0.125) }));
   const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(60000, 60000).rotateX(-Math.PI / 2)), groundMat);
@@ -277,6 +288,10 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
     const x = s.axis === 'x' ? city.cols[s.idx] : gx0 - 70, y = s.axis === 'x' ? gy1 + 50 : city.rows[s.idx];
     streetTags.push({ d, x, y, h: 0 });
   }
+  if (hq) {
+    const d = document.createElement('div'); d.className = 'tag hq-tag mono'; d.textContent = 'HQ · 800 BRAZOS'; labelsEl.append(d);
+    streetTags.push({ d, x: hq.center[0], y: hq.center[1], h: hq.h + 66 });
+  }
   for (const [text, x, y] of [['LADY BIRD LAKE', (gx0 + gx1) / 2 - 300, gy0 - 120], ['CONGRESS AVE BRIDGE', gx0 + (gx1 - gx0) * 0.5 + 170, gy0 - 100], ['TEXAS STATE CAPITOL', capitol ? capitol.center[0] : city.cols[8], capitol ? capitol.bbox[3] + 70 : gy1 + 250]]) {
     const d = document.createElement('div'); d.className = 'tag mono'; d.textContent = text; labelsEl.append(d); streetTags.push({ d, x, y, h: 0 });
   }
@@ -384,7 +399,7 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
       it.d.style.opacity = vis ? (p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3) : 0;
     }
     for (const t of streetTags) {
-      const [sx, sy, vis] = screen(t.x, t.y, 0);
+      const [sx, sy, vis] = screen(t.x, t.y, t.h || 0);
       t.d.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; t.d.style.display = vis ? '' : 'none';
     }
     renderer.render(scene, camera);

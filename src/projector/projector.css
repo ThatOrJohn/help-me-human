@@ -129,3 +129,5 @@ h3 { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); font-weigh
   .vignette { display: none; }
   .lb li, .health-fill { transition: none; }
 }
+
+.hq-tag { color: var(--bg); background: var(--driving); border-color: var(--driving); font-weight: 800; font-size: 14px; padding: 3px 8px; letter-spacing: .04em; }
