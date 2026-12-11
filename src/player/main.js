@@ -3,6 +3,10 @@ import { supabase, rpc } from '../lib/supabase.js';
 import { connectWorld } from '../lib/world.js';
 import { renderCamera } from './camera.js';
 import { avatarSVG } from '../lib/avatars.js';
+import { sfx } from '../lib/sfx.js';
+
+// Audio needs a user gesture; every tap (Start shift, a choice) keeps it unlocked.
+document.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -326,6 +330,7 @@ function showOutcome(r) {
   const ptsEl = h('div', { class: 'o-pts mono', text: `${sign}0` });
   announceEl.textContent = `${STAMP[effect]}. ${r.outcome ?? ''} ${sign}${Math.abs(pts)} points. Score ${r.score}.`;
   buzz(effect === 'cascade' ? [200, 80, 200] : effect === 'fix' ? [30] : [60]);
+  if (effect === 'cascade') sfx.cascade(1);
 
   screen(`outcome ${effect}`, [
     h('div', { class: 'fx', 'aria-hidden': 'true' }),
