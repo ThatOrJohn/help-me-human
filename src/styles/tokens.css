@@ -1,0 +1,52 @@
+/* Help Me Human: remote-assistance console. Shared by every surface. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+:root {
+  /* surfaces */
+  --bg:        #0B0F14;   /* page */
+  --panel:     #121821;   /* cards, panels */
+  --panel-2:   #19212D;   /* raised */
+  --line:      #243041;   /* hairlines, grid */
+  --road:      #1C2532;   /* streets on the map */
+  --road-major:#253246;
+  --block:     #10161F;   /* city blocks */
+  --water:     #0E2233;   /* Lady Bird Lake */
+  --text:      #E6EDF5;
+  --muted:     #8A99AD;
+  --faint:     #56657A;
+
+  /* car / ticket status: hue AND shape differ (see CONTRACT.md) */
+  --driving:    #38BDF8;  /* cyan */
+  --stuck:      #FBBF24;  /* amber */
+  --jammed:     #F43F5E;  /* red */
+  --recovering: #34D399;  /* green */
+
+  /* jam heat ramp 1..5 */
+  --jam-1: rgba(251, 191, 36, 0.18);
+  --jam-2: rgba(251, 146, 60, 0.30);
+  --jam-3: rgba(244, 63, 94, 0.42);
+  --jam-4: rgba(244, 63, 94, 0.58);
+  --jam-5: rgba(225, 29, 72, 0.75);
+
+  /* outcome effects */
+  --fix:     var(--recovering);
+  --worse:   var(--stuck);
+  --cascade: var(--jammed);
+
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+button { font: inherit; }
+.mono { font-family: var(--mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
