@@ -302,9 +302,11 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
   const screen = (x, y, h) => { proj.set(x, h, -y).project(camera); return [(proj.x * 0.5 + 0.5) * W, (-proj.y * 0.5 + 0.5) * H, proj.z < 1]; };
   const streetTags = [];
   for (const s of streets) if (s.major) {
-    const d = document.createElement('div'); d.className = 'tag mono'; d.textContent = s.name; labelsEl.append(d);
-    const x = s.axis === 'x' ? city.cols[s.idx] : gx0 - 70, y = s.axis === 'x' ? gy1 + 50 : city.rows[s.idx];
-    streetTags.push({ d, x, y, h: 0 });
+    const ns = s.axis === 'x';
+    const d = document.createElement('div'); d.className = ns ? 'tag tag-ns mono' : 'tag mono'; d.textContent = s.name; labelsEl.append(d);
+    const x = ns ? city.cols[s.idx] : gx0 - 70, y = ns ? gy1 + 25 : city.rows[s.idx];
+    // north-south names run vertically, bottom-anchored just past the north end of their street
+    streetTags.push({ d, x, y, h: 0, anchor: ns ? 'translate(-50%, -100%) rotate(180deg)' : 'translate(-50%, -50%)' });
   }
   if (hq) {
     const d = document.createElement('div'); d.className = 'tag hq-tag mono'; d.textContent = 'HQ · 800 BRAZOS'; labelsEl.append(d);
@@ -443,7 +445,7 @@ export function createMap(canvas, { city, layout, labelsEl, streets, reduced, ti
     }
     for (const t of streetTags) {
       const [sx, sy, vis] = screen(t.x, t.y, t.h || 0);
-      t.d.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; t.d.style.display = vis ? '' : 'none';
+      t.d.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) ${t.anchor || 'translate(-50%, -50%)'}`; t.d.style.display = vis ? '' : 'none';
     }
     renderer.render(scene, camera);
   }

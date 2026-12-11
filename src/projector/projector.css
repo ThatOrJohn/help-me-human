@@ -139,3 +139,6 @@ h3 { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); font-weigh
 .gridlock.go { animation: banner-in 3.2s cubic-bezier(.2,.9,.2,1) forwards; }
 @keyframes banner-in { 0% { opacity: 0; transform: scale(1.6); } 8% { opacity: 1; transform: scale(1); } 12% { transform: scale(1.04); } 16%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-20px); } }
 @media (prefers-reduced-motion: reduce) { .gridlock.go { animation: banner-fade 3.2s linear forwards; } @keyframes banner-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* north-south street names read bottom-to-top, like a map */
+.tag-ns { writing-mode: vertical-rl; white-space: nowrap; }
