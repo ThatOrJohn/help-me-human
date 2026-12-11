@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<title>Avatars (dev)</title>
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<style>
+  body { padding: clamp(12px, 3vw, 32px); overflow-x: clip; }
+  h1 { font-size: 1.1rem; margin: 0 0 1rem; }
+  h2 { font-size: .85rem; color: var(--muted); margin: 1.5rem 0 .5rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); gap: 12px; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 6px; padding: 10px; background: var(--panel); border-radius: var(--radius); min-width: 0; }
+  figcaption { font-size: .75rem; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Avatars</h1>
+  <h2>64px</h2>
+  <div class="grid" id="big"></div>
+  <h2>32px</h2>
+  <div class="row" id="mid"></div>
+  <h2>20px</h2>
+  <div class="row" id="small"></div>
+  <h2>Placeholder</h2>
+  <div class="row" id="ph"></div>
+</main>
+<script type="module">
+  import { AVATARS, avatarSVG } from '../src/lib/avatars.js';
+  const $ = (id) => document.getElementById(id);
+  AVATARS.forEach((a, i) => {
+    const fig = document.createElement('figure');
+    const cap = document.createElement('figcaption');
+    cap.textContent = `${i} ${a.name}`;
+    fig.append(avatarSVG(i, { size: 64 }), cap);
+    $('big').append(fig);
+    $('mid').append(avatarSVG(i, { size: 32 }));
+    $('small').append(avatarSVG(i, { size: 20 }));
+  });
+  $('ph').append(avatarSVG(null, { size: 64 }), avatarSVG(99, { size: 32 }), avatarSVG(undefined, { size: 20 }));
+</script>
+</body>
+</html>
