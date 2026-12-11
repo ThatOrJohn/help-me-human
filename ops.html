@@ -1,5 +1,76 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Help Me Human — Ops</title></head>
-<body style="background:#0B0F14;color:#E6EDF5;font-family:system-ui;padding:2rem"><p>Ops dashboard coming soon.</p></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0F14">
+  <meta name="description" content="Help Me Human ops: the Postgres work behind the game, live.">
+  <title>Help Me Human — Ops</title>
+  <link rel="stylesheet" href="/src/ops/ops.css">
+</head>
+<body class="ops">
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="topbar">
+    <h1 class="brand"><span class="logo" aria-hidden="true"></span>HELP ME HUMAN <span class="sep">·</span> OPS</h1>
+    <span class="chip mono" title="Supabase project">supabase · yhnltjnjdjskozkmndvo</span>
+    <nav class="links" aria-label="Other surfaces"><a href="/">Projector</a><a href="/play">Player</a></nav>
+    <div class="spacer"></div>
+    <div class="range" role="group" aria-label="Sankey time range">
+      <button type="button" data-min="5" aria-pressed="false">5m</button>
+      <button type="button" data-min="15" aria-pressed="true">15m</button>
+      <button type="button" data-min="60" aria-pressed="false">1h</button>
+    </div>
+    <div class="refresh" role="status" aria-live="off">
+      <svg class="ring" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="ring-bg"/><circle id="ring" cx="10" cy="10" r="8" class="ring-fg" pathLength="100"/></svg>
+      <span id="refresh-txt" class="mono">connecting…</span>
+    </div>
+  </header>
+
+  <main id="main" class="grid">
+    <section class="panel p-hero" aria-labelledby="t-hero">
+      <header class="panel-h"><h2 id="t-hero">Ticket flow</h2><span class="meta mono" id="m-hero">last 15m</span></header>
+      <div class="panel-b hero-b"><div id="sankey" class="sk-host"></div><p id="finding" class="finding"></p></div>
+    </section>
+
+    <div class="p-side">
+      <section class="panel" aria-labelledby="t-game">
+        <header class="panel-h"><h2 id="t-game">Game state</h2><span class="meta mono" id="m-game"></span></header>
+        <div class="panel-b" id="b-game"></div>
+      </section>
+      <section class="panel" aria-labelledby="t-rt">
+        <header class="panel-h"><h2 id="t-rt">Realtime</h2><span class="meta mono" id="m-rt"></span></header>
+        <div class="panel-b" id="b-rt"></div>
+      </section>
+    </div>
+
+    <section class="panel p-beat" aria-labelledby="t-beat">
+      <header class="panel-h"><h2 id="t-beat">Sim heartbeat · <code class="mono">sim.tick()</code></h2><span class="meta mono" id="m-beat"></span></header>
+      <div class="panel-b col"><div class="chips" id="beat-chips"></div><div class="chart-host" id="c-beat"></div></div>
+    </section>
+    <section class="panel p-churn" aria-labelledby="t-churn">
+      <header class="panel-h"><h2 id="t-churn">Row churn</h2><span class="meta mono" id="m-churn"></span></header>
+      <div class="panel-b col"><div class="legend" id="churn-lg"></div>
+        <div class="cap">updates / s</div><div class="chart-host" id="c-upd"></div>
+        <div class="cap">inserts / s</div><div class="chart-host" id="c-ins"></div></div>
+    </section>
+    <section class="panel p-db" aria-labelledby="t-db">
+      <header class="panel-h"><h2 id="t-db">Database</h2><span class="meta mono" id="m-db"></span></header>
+      <div class="panel-b tiles" id="b-db"></div>
+    </section>
+
+    <section class="panel p-logs" aria-labelledby="t-logs">
+      <header class="panel-h"><h2 id="t-logs">Log search</h2><span class="meta mono" id="m-logs">live · world channel</span></header>
+      <div class="panel-b logs-b" id="b-logs"></div>
+    </section>
+    <section class="panel p-sql" aria-labelledby="t-sql">
+      <header class="panel-h"><h2 id="t-sql">Top statements</h2><span class="meta mono">pg_stat_statements</span></header>
+      <div class="panel-b scroll" id="b-sql"></div>
+    </section>
+    <section class="panel p-conn" aria-labelledby="t-conn">
+      <header class="panel-h"><h2 id="t-conn">Connections</h2><span class="meta mono" id="m-conn"></span></header>
+      <div class="panel-b scroll" id="b-conn"></div>
+    </section>
+  </main>
+  <script type="module" src="/src/ops/main.js"></script>
+</body>
 </html>
