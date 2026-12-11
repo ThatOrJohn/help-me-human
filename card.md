@@ -21,10 +21,11 @@
 ## Gates
 | Gate | Status | Evidence |
 |---|---|---|
-| 1 Toy | Untested | |
+| 1 Toy | Pass (early) | John couldn't always tell the right answer, so he clicked around to see what each choice did on the projector. The consequences are the pull, not getting it right. |
 | 2 Failure | Untested | |
 | 3+ | Untested | |
 
 ## Log
 - 2026-12-10: Card drafted from the interview.
 - 2026-12-10 v1: Built and deployed (Cloudflare Worker + Supabase). Pet-name identities with animal avatars replaced typed callsigns. Camera view became the car's perception feed (wrong classifier boxes) with onlookers who multiply on each failed attempt. Ops dashboard still v2. Unattended city froze completely (0 of 30 driving) within the hour; eased jam knobs live (jammed_weight 0.1, spread 0.03, decay 0.1). Gates still Untested: John hasn't played yet.
+- 2026-12-10 v1 playtest: John picked choices just to watch the projector react. Gate 1 leans Pass, with the projector as the payoff. Next: 3D downtown from City of Austin footprints, pill cars with night headlights, QR join, ops dashboard with ticket-flow Sankey, root URL = projector. Jammed cars now U-turn after 8s; the unattended fleet stays ~70% driving.
