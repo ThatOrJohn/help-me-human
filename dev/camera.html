@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera feed review sheet</title>
+  <style>
+    .sheet { padding: 16px; max-width: 1600px; margin: 0 auto; }
+    .sheet h1 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+    .grid {
+      display: grid; gap: 14px; margin: 0; padding: 0; list-style: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    }
+    .sheet h2 { font-size: 14px; font-weight: 600; margin: 28px 0 12px; }
+    figure { margin: 0; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+    figcaption { margin-top: 8px; font-size: 13px; display: flex; gap: 8px; align-items: baseline; }
+    figcaption .mono { color: var(--muted); font-size: 11px; }
+    .tag { margin-left: auto; color: var(--faint); }
+    .tag.night { color: color-mix(in oklch, var(--driving) 70%, var(--text)); }
+    .tag.dusk { color: color-mix(in oklch, var(--stuck) 80%, var(--text)); }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <h1>Camera feed review sheet <span class="mono">(25 scenarios)</span></h1>
+    <div class="grid" id="grid"></div>
+    <h2>Escalation: attempts 0, 1, 2, 4</h2>
+    <div class="grid" id="esc"></div>
+  </main>
+  <script type="module" src="/dev/camera.js"></script>
+</body>
+</html>

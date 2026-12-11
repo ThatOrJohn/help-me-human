@@ -1,0 +1,87 @@
+/* Robotaxi camera perception feed. Scene colors are scoped to .cam. */
+.cam {
+  --cam-ink: #070b10;
+  --cam-dark: #080c11;
+  --cam-hood: #0d141c;
+  --cam-bld: #101923;
+  --cam-bld2: #172230;
+  --cam-walk: #121a24;
+  --cam-win: var(--muted);
+  --cam-sil: #a9b8c6;
+  --cam-orange: #e0712a;
+  --cam-pink: #d86a9a;
+  --cam-brown: #8a5a38;
+  --cam-card: #b8956a;
+  --cam-duck: #d9c14a;
+  --cam-water: #1f5f78;
+  --cam-paper: #d9dfe4;
+  --cam-led: #f0e6c8;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--cam-ink);
+  font-family: var(--mono);
+}
+.cam text { font-family: var(--mono); font-size: 11px; }
+.cam .hud { font-size: 12px; letter-spacing: .04em; }
+.cam .hud.small { font-size: 10.5px; }
+.cam .bl { font-size: 11px; font-weight: 700; }
+.cam .sg { font-size: 9px; font-weight: 700; }
+.cam .flip { font-size: 15px; font-weight: 700; }
+.cam .tcd { font-size: 12px; font-family: var(--mono); fill: var(--text); }
+
+.t-day   { --sk1: #1e2c40; --sk2: #3b5069; --sk3: #62788f; }
+.t-dusk  { --sk1: #1b1530; --sk2: #5a2c52; --sk3: #d9692a; }
+.t-night { --sk1: #020407; --sk2: #060b11; --sk3: #0d1520; }
+.t-day .win { opacity: .14; }
+.t-dusk .win { fill: var(--stuck); opacity: .35; }
+.t-night .win { fill: var(--stuck); opacity: .55; }
+.lamps { color: var(--stuck); }
+.lamps.dusk { opacity: .55; }
+.lamps.night { opacity: .9; }
+
+/* animation: transform/opacity only */
+.cam .flutter, .cam .wobble, .cam .drift, .cam .shimmer, .cam .ripple, .cam .wave, .cam .rec, .cam .scanbar, .cam .tc6, .cam .tc10 { transform-box: fill-box; transform-origin: center; }
+.flutter { animation: cam-flutter .28s ease-in-out infinite alternate; }
+.flutter.b { animation-delay: -.14s; }
+.wobble { transform-origin: 50% 100%; animation: cam-wobble 1.6s ease-in-out infinite alternate; }
+.drift { animation: cam-drift 6s ease-in-out infinite alternate; }
+.shimmer { animation: cam-shimmer .7s ease-in-out infinite alternate; }
+.ripple { animation: cam-shimmer 1.8s ease-in-out infinite alternate; }
+.rain { animation: cam-rain .5s linear infinite; }
+.wave { animation: cam-wave 1s ease-out infinite; }
+.blinkled { animation: cam-blink 1s steps(2, jump-none) infinite; }
+.rec { animation: cam-blink 1.4s steps(2, jump-none) infinite; }
+.chip { animation: cam-blink 1.1s steps(2, jump-none) infinite; }
+.bb.blk { animation: cam-pulse 1.6s ease-in-out infinite; }
+.scanbar { animation: cam-scan 5s linear infinite; }
+.tc10 { animation: cam-tc10 10s steps(10) infinite; }
+.tc6  { animation: cam-tc6 60s steps(6) infinite; }
+.flipA { animation: cam-flipA 4s steps(1) infinite; }
+.flipB { animation: cam-flipB 4s steps(1) infinite; }
+.flipA, .flipB { opacity: 0; }
+
+@keyframes cam-flutter { to { transform: translateY(-4px) scaleY(.82); } }
+@keyframes cam-wobble { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes cam-drift { to { transform: translate(8px, 10px); } }
+@keyframes cam-shimmer { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes cam-rain { to { transform: translate(-5px, 14px); } }
+@keyframes cam-wave { from { opacity: 1; transform: translateX(0); } to { opacity: .1; transform: translateX(-14px); } }
+@keyframes cam-blink { 50% { opacity: .15; } }
+@keyframes cam-pulse { 50% { opacity: .6; } }
+@keyframes cam-scan { from { transform: translateY(-30px); } to { transform: translateY(420px); } }
+@keyframes cam-tc10 { to { transform: translateY(-140px); } }
+@keyframes cam-tc6 { to { transform: translateY(-84px); } }
+@keyframes cam-flipA { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes cam-flipB { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cam * { animation: none !important; }
+  .flipA { opacity: 1; }
+  .flipB { opacity: 0; }
+}
+
+.shake { transform-box: fill-box; transform-origin: 50% 100%; animation: cam-shake .16s ease-in-out infinite alternate; }
+@keyframes cam-shake { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-1.5px) rotate(2deg); } }
+.selfie { transform-box: fill-box; animation: cam-drift 3s ease-in-out infinite alternate; }
