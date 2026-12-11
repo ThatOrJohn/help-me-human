@@ -61,11 +61,11 @@ a:hover { text-decoration: underline; }
 .grid {
   display: grid; gap: 8px; padding: 8px; min-inline-size: 0;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(360px, 1.5fr) minmax(230px, .8fr) minmax(290px, .95fr);
-  block-size: calc(100dvh - 54px); min-block-size: 900px;
+  grid-template-rows: minmax(440px, 1.3fr) minmax(310px, 1fr) minmax(280px, .9fr);
+  block-size: calc(100dvh - 54px); min-block-size: 1060px;
 }
 .p-hero { grid-column: 1 / 9; }
-.p-side { grid-column: 9 / 13; display: grid; grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; min-block-size: 0; }
+.p-side { grid-column: 9 / 13; display: grid; grid-template-rows: minmax(0, 1.5fr) minmax(170px, 1fr); gap: 8px; min-block-size: 0; }
 .p-beat { grid-column: 1 / 5; } .p-churn { grid-column: 5 / 9; } .p-db { grid-column: 9 / 13; }
 .p-logs { grid-column: 1 / 6; } .p-sql { grid-column: 6 / 11; } .p-conn { grid-column: 11 / 13; }
 
@@ -171,14 +171,17 @@ a:hover { text-decoration: underline; }
 .spark { display: block; inline-size: 100%; block-size: 34px; }
 
 /* ---- db tiles ---- */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; align-content: stretch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: auto; gap: 6px; align-content: start; }
 .tile { display: flex; flex-direction: column; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-inline-size: 0; min-block-size: 0; border-inline-start: 3px solid var(--driving); }
 .tile[data-level="warn"] { border-inline-start-color: var(--stuck); } .tile[data-level="crit"] { border-inline-start-color: var(--jammed); }
 .tile-v { font-size: 20px; font-weight: 700; line-height: 1.15; }
 .tile[data-level="warn"] .tile-v { color: var(--stuck); } .tile[data-level="crit"] .tile-v { color: var(--jammed); }
 .tile-s { color: var(--faint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile > * { flex: none; }
-.tile .spark { margin-block-start: auto; flex: 1 1 0; block-size: auto; min-block-size: 12px; max-block-size: 40px; }
+.tile .spark { margin-block-start: 4px; flex: none; block-size: 22px; min-block-size: 22px; max-block-size: 22px; }
+/* tiles keep their natural height; if the panel is short, the panel scrolls instead of letting labels spill */
+#b-db { overflow-y: auto; }
+.tile { min-block-size: auto; }
 
 /* ---- sql / conns ---- */
 .sql { inline-size: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -232,6 +235,9 @@ a:hover { text-decoration: underline; }
 .k-other { fill: var(--o-k-other); background: var(--o-k-other); }
 svg .k-stuck, svg .k-outcome, svg .k-timeout, svg .k-join, svg .k-god_cascade, svg .k-shift_change, svg .k-other { background: none; }
 
-.p-churn .chart-host { min-block-size: 56px; }
+.p-churn .chart-host { min-block-size: 80px; }
 .panel-b { overflow: clip; }
 .panel-b.scroll { overflow: auto; }
+
+/* game state scrolls inside its box rather than spilling or squeezing realtime out */
+.p-side > .panel:first-child .panel-b { overflow-y: auto; scrollbar-width: thin; }
