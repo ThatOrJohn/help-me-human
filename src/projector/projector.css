@@ -142,3 +142,8 @@ h3 { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--muted); font-weigh
 
 /* north-south street names read bottom-to-top, like a map */
 .tag-ns { writing-mode: vertical-rl; white-space: nowrap; }
+
+.brand-actions { display: flex; gap: 0.5rem; align-items: center; }
+.brand-actions .sound { margin-block-start: 0.5rem; }
+.ops-link { display: inline-flex; align-items: center; text-decoration: none; }
+.ops-link:hover, .ops-link:focus-visible { color: var(--text); border-color: var(--driving); }
