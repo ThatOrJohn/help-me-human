@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         player: resolve(import.meta.dirname, 'index.html'),
         projector: resolve(import.meta.dirname, 'projector.html'),
+        ops: resolve(import.meta.dirname, 'ops.html'),
       },
     },
   },
