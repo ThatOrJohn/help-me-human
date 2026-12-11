@@ -14,6 +14,14 @@ Dark ops console, not a cartoon. All tokens live in `src/styles/tokens.css` (imp
 
 Jam heat per intersection uses `--jam-1`…`--jam-5` as a soft radial glow; 3+ means blocked.
 
+## Modern web rules (every page)
+- **Untrusted text.** Callsigns, scenario text, outcomes and every value from the DB or events are text, never markup: use `textContent`/`createElement`, or escape `& < > " '` before any HTML/SVG string. Canvas `fillText` is fine.
+- **Semantic HTML.** Landmarks, real `<button>`/`<form>`/`<dialog>`/popover, labels, `lang`, viewport meta (`viewport-fit=cover`), `theme-color`, live regions for tickers and outcomes, `role="img"` + label on canvas/SVG pictures.
+- **Layout.** Grid with `minmax(0,1fr)`, `min-width:0`, `clamp()`, container queries for components, logical properties, `dvh`/`svh` (never `100vh`), safe-area insets, `overflow-x:clip`, 44px targets, `:focus-visible`.
+- **Color.** `tokens.css` variables only; tints with `color-mix(in oklch, …)`.
+- **Motion.** Transform/opacity only, View Transitions for screen swaps (feature-detected), everything off under `prefers-reduced-motion`.
+- **JS.** ES modules, no globals, `AbortController` for listeners/polls, pause work on `visibilitychange`, named `ResizeObserver`s, feature-detect Wake Lock / vibrate.
+
 ## Map geometry
 16 columns × 11 rows of intersections. `node id = row * 16 + col`.
 - col 0 Lamar Blvd → col 15 I-35 Frontage (west → east)
