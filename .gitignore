@@ -5,3 +5,4 @@ dist/
 supabase/.temp/
 .DS_Store
 .wrangler/
+!.env.production

@@ -12,7 +12,7 @@
 | **Map** | Real downtown grid from OpenStreetMap (Congress, 6th, Rainey, Cesar Chavez, Lamar ↔ I-35), precomputed routes (guess on bounds) |
 | **Sim** | Postgres tick via pg_cron (~1s): advance cars, roll stuck events, open tickets, spread jams. Clients interpolate between ticks |
 | **Dispatch** | One ticket per player, claimed with `FOR UPDATE SKIP LOCKED`; timeout → reassign (timeout 20s, guess) |
-| **Identity** | Supabase anonymous sign-in + typed callsign |
+| **Identity** | Supabase anonymous sign-in + auto pet name (burning-taco) + animal avatar, rerollable |
 | **Scenarios** | ~25 hand-authored Austin scenarios, each with a camera-view illustration, 3 choices, 1 correct, and a scripted outcome per choice |
 | **Stack** | Supabase (Postgres, Realtime, anon auth, pg_cron) + static front end (Vite, guess) on Cloudflare Pages |
 | **Art** | Austin gig-poster style, five flat inks, top-down city kit (guess) |
@@ -26,4 +26,5 @@
 | 3+ | Untested | |
 
 ## Log
-- 2026-12-10: Card drafted from the interview. Not built yet.
+- 2026-12-10: Card drafted from the interview.
+- 2026-12-10 v1: Built and deployed (Cloudflare Worker + Supabase). Pet-name identities with animal avatars replaced typed callsigns. Camera view became the car's perception feed (wrong classifier boxes) with onlookers who multiply on each failed attempt. Ops dashboard still v2. Unattended city froze completely (0 of 30 driving) within the hour; eased jam knobs live (jammed_weight 0.1, spread 0.03, decay 0.1). Gates still Untested: John hasn't played yet.

@@ -8,6 +8,9 @@ Built on Supabase for the Supabase Hackathon:
 - **Anonymous auth.** Players type a callsign and start playing; nobody signs up.
 - **Clients can only call functions.** RLS is on for every table and clients have no table grants.
 
+## Play
+**Live:** https://help-me-human.john-walley.workers.dev (player) · https://help-me-human.john-walley.workers.dev/projector (big screen)
+
 ## Surfaces
 | URL | What |
 |---|---|
@@ -20,7 +23,10 @@ Built on Supabase for the Supabase Hackathon:
 npm install
 cp .env.example .env.local   # Supabase URL + publishable key
 npm run dev                  # phones on the same Wi-Fi can use the Network URL
+npm run deploy               # build + deploy the Cloudflare Worker (static assets)
 ```
+
+`.env.production` holds the Supabase URL and the publishable key. Both are public by design (they ship in the browser bundle), so Cloudflare builds from GitHub need no extra settings.
 
 Database changes live in `supabase/migrations/` and are applied with `supabase db push --remote`.
 
