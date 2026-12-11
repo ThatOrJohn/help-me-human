@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy"
   },
   "repository": {
     "type": "git",
@@ -21,7 +22,8 @@
     "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "wrangler": "4.173.1"
   },
   "private": true
 }

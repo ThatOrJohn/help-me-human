@@ -1,0 +1,13 @@
+// Static-assets Worker: serves the Vite build. All game logic lives in Supabase.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "help-me-human",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist",
+    // /projector -> projector.html, / -> index.html
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+}
