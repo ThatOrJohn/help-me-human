@@ -5,7 +5,7 @@ Robotaxis drive real downtown Austin streets (Lamar to I-35, Lady Bird Lake to t
 Built on Supabase for the Supabase Hackathon:
 - **Postgres runs the city.** `pg_cron` calls `sim.tick()` every second. It moves the cars, rolls for incidents, opens tickets and spreads jams.
 - **Realtime broadcast from the database.** Each tick sends a compact snapshot, and every event is pushed as it happens, on the public `world` topic.
-- **Anonymous auth.** Players type a callsign and start playing; nobody signs up.
+- **Anonymous auth.** Players get a pet name like `burning-taco` and an animal avatar and start playing; nobody signs up.
 - **Clients can only call functions.** RLS is on for every table and clients have no table grants.
 
 ## Play
@@ -15,7 +15,7 @@ Built on Supabase for the Supabase Hackathon:
 | URL | What |
 |---|---|
 | `/` | Player (phone or desktop): claim a ticket, read the car's camera feed, pick a fix |
-| `/projector.html` | Big screen: live map, jams, leaderboard, event ticker. Add `?god=<key>` for playtest controls |
+| `/projector` | Big screen: live map, jams, leaderboard, event ticker. Add `?god=<key>` for playtest controls |
 | (v2) | Ops dashboard |
 
 ## Run

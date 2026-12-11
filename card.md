@@ -14,8 +14,8 @@
 | **Dispatch** | One ticket per player, claimed with `FOR UPDATE SKIP LOCKED`; timeout → reassign (timeout 20s, guess) |
 | **Identity** | Supabase anonymous sign-in + auto pet name (burning-taco) + animal avatar, rerollable |
 | **Scenarios** | ~25 hand-authored Austin scenarios, each with a camera-view illustration, 3 choices, 1 correct, and a scripted outcome per choice |
-| **Stack** | Supabase (Postgres, Realtime, anon auth, pg_cron) + static front end (Vite, guess) on Cloudflare Pages |
-| **Art** | Austin gig-poster style, five flat inks, top-down city kit (guess) |
+| **Stack** | Supabase (Postgres, Realtime, anon auth, pg_cron) + static Vite front end on a Cloudflare Worker (static assets) |
+| **Art** | Dark remote-assistance console: slate map, status-colored cars, perception-feed camera view |
 | **Not v1** | Ops dashboard, accounts, AI-generated scenarios, sound, progression |
 
 ## Gates
